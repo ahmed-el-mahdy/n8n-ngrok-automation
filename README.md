@@ -124,10 +124,3 @@ sudo /opt/n8n/update_ngrok_url.sh
 DevOps Engineer | Cloud & Automation Enthusiast  
 [GitHub Profile](https://github.com/ahmed-el-mahdy)
 
----
-
-## 🏁 Next Steps
-- [ ] Upload the project to GitHub repository.  
-- [ ] Configure a systemd service or cron job to run `update_ngrok_url.sh` every 30 minutes.  
-- [ ] Extend Nginx configuration for production SSL (optional).  
-- [ ] Add workflow export/import automation.
