@@ -1,0 +1,25 @@
+sudo tee /opt/n8n/.gitignore > /dev/null <<'EOF'
+# Secrets and runtime data
+.env
+certs/
+n8n_data/
+backups/
+update_ngrok.log
+auth-config.yml
+.env
+certs/
+auth-config.yml
+ngrok.yml
+*.log
+*.bak
+*.tmp
+node_modules/
+
+# System files
+*.swp
+*.swo
+.DS_Store
+
+# Docker related (optional)
+docker-compose.override.yml
+EOF
