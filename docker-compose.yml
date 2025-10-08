@@ -5,21 +5,42 @@ services:
     restart: unless-stopped
     ports:
       - "5678:5678"
+    env_file:
+      - .env
+    # ⬇️ Environment Variables (loaded from .env)
     environment:
+      # Authentication (Basic Auth for UI login)
       - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE}
-      - N8N_RUNNERS_ENABLED=${N8N_RUNNERS_ENABLED}
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+
+      # n8n Core settings
+      - N8N_HOST=${N8N_HOST}
+      - N8N_PORT=${N8N_PORT}
       - DB_SQLITE_POOL_SIZE=${DB_SQLITE_POOL_SIZE}
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=${N8N_BLOCK_ENV_ACCESS_IN_NODE}
       - N8N_GIT_NODE_DISABLE_BARE_REPOS=${N8N_GIT_NODE_DISABLE_BARE_REPOS}
-      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
-      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
-      - N8N_HOST=${N8N_HOST}
-      - N8N_PORT=${N8N_PORT}
-      - WEBHOOK_URL=${NGROK_DOMAIN}
+      - N8N_RUNNERS_ENABLED=${N8N_RUNNERS_ENABLED}
+
+      # ngrok public domain (used for webhook + OAuth callback URLs)
+      - WEBHOOK_TUNNEL_URL=${NGROK_DOMAIN}
       - VUE_APP_URL_BASE_API=${NGROK_DOMAIN}
-      
+      - N8N_EDITOR_BASE_URL=${NGROK_DOMAIN}
+      - WEBHOOK_URL=${NGROK_DOMAIN}
+
+      # Community integrations (Gmail, Telegram, etc.)
+      - N8N_COMMUNITY_PACKAGES_ENABLED=true
+
+      # Public API access for external integrations
+      - N8N_PUBLIC_API_DISABLED=false
+
+      # Optional: secure encryption key (used for credentials)
+      #- N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+
+    # Persistent volume for saving workflows & credentials
     volumes:
       - /opt/n8n/n8n_data:/home/node/.n8n
+
     networks:
       - n8n_net
 
@@ -41,18 +62,18 @@ services:
   ngrok:
     image: ngrok/ngrok:latest
     container_name: ngrok
+    # expose n8n service via ngrok (port 5678)
     command: http n8n:5678 --log=stdout
     environment:
       - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
     ports:
-      - "4040:4040" #expose ngrok api
+      - "4040:4040" # expose ngrok API
     depends_on:
       - n8n
     networks:
       - n8n_net
 
-
+# Shared network between containers
 networks:
   n8n_net:
     driver: bridge
-
