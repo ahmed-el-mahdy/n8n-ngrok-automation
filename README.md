@@ -55,11 +55,33 @@ File: `.env`
 ```
 N8N_BASIC_AUTH_ACTIVE=true
 N8N_BASIC_AUTH_USER=admin
-N8N_BASIC_AUTH_PASSWORD=Cisco@1234
+N8N_BASIC_AUTH_PASSWORD=<set-privately-not-in-git>
 NGROK_URL=https://your-generated-url.ngrok-free.dev
 ```
 
-> 🔒 Sensitive credentials are separated here for safety, so they won’t be exposed in public repositories.
+> Keep real values in protected local/secret storage and verify Git ignore rules. Removing a literal from this README does not erase history or rotate a live credential; rotate any real value that was previously published.
+
+## Source-Verified Architecture and Operations
+
+Reviewed 30 October 2026 against the Compose file and `update_ngrok_url.sh`. This is a personal automation example, not a hardened public production service.
+
+```mermaid
+flowchart LR
+	Browser["Browser"] --> Tunnel["ngrok HTTPS endpoint"]
+	Tunnel --> Nginx["Nginx reverse proxy"]
+	Nginx --> N8N["n8n service"]
+	N8N --> Data["Persistent n8n data volume"]
+	Updater["URL update script"] --> API["Local ngrok management API"]
+	API --> Updater
+	Updater --> Environment["Private environment values"]
+	Environment --> Restart["Controlled n8n restart"]
+```
+
+The source publishes n8n, proxy and ngrok-management ports, uses `latest` images and depends on private Nginx/certificate configuration. Review binding/firewall, supported authentication, TLS ownership, version pins, persistence and restore before exposing it. An old `N8N_BASIC_AUTH_*` variable is not proof that the selected n8n image enforces that authentication.
+
+`update_ngrok_url.sh` starts the stack, reads tunnel metadata, changes environment values and restarts n8n. It is not a read-only health check; schedule or run it only with the intended working directory and downtime understood. Validate with `bash -n update_ngrok_url.sh` and inspect a private Compose render without publishing its expanded values.
+
+Personal work reference: [career/project index](https://github.com/ahmed-el-mahdy/Career-Advance#personal-repository-reference-map). Demonstrated scope is container operations, persistence and dynamic endpoint configuration, not measured production uptime or security certification.
 
 ---
 
